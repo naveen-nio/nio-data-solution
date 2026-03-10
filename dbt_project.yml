@@ -1,0 +1,13 @@
+name: 'nio_analytics'
+version: '1.0.0'
+config-version: 2
+
+profile: 'nio_analytics'
+
+model-paths: ["models"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+models:
+  nio_analytics:
+    materialized: table

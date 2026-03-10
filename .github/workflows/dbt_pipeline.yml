@@ -1,0 +1,50 @@
+name: Deploy and Run dbt on AWS ECS
+
+# This tells the robot to wake up whenever you push code to the 'main' branch
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch: # This adds a manual "Play" button in GitHub
+
+# CRITICAL: This grants GitHub permission to request a temporary AWS password
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  run-data-pipeline:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository code
+        uses: actions/checkout@v4
+
+      - name: 🔐 Configure AWS Credentials via OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          # Paste your IAM Role ARN and Region here later!
+          role-to-assume: arn:aws:iam::487428867045:role/GitHubActions-NioDataDeploy
+          aws-region: us-east-1
+
+      - name: 📦 Log in to Amazon ECR (Container Registry)
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: 🏗️ Build, tag, and push dbt Docker image to AWS
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          ECR_REPOSITORY: nio-dbt-repo # The name of your AWS image repository
+          IMAGE_TAG: latest
+        run: |
+          # This packages your local dbt SQL files into a container and uploads it
+          docker build -t $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG .
+          docker push $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
+
+      - name: 🚀 Trigger dbt ECS Fargate Task
+        run: |
+          # This commands AWS to spin up Fargate, run your dbt models, and shut down
+          aws ecs run-task \
+            --cluster YOUR_ECS_CLUSTER_NAME \
+            --task-definition nio-dbt-task \
+            --launch-type FARGATE \
+            --network-configuration "awsvpcConfiguration={subnets=[YOUR_SUBNET_ID],securityGroups=[YOUR_SECURITY_GROUP_ID]}"
