@@ -1,1 +1,1 @@
-SELECT * FROM customers LIMIT 50;
+SELECT * FROM customers;
