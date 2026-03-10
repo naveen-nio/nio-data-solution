@@ -24,7 +24,7 @@ jobs:
         with:
           # Paste your IAM Role ARN and Region here later!
           role-to-assume: arn:aws:iam::487428867045:role/GitHubActions-NioDataDeploy
-          aws-region: us-east-1
+          aws-region: eu-north-1
 
       - name: 📦 Log in to Amazon ECR (Container Registry)
         id: login-ecr
