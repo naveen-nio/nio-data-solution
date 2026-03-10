@@ -47,4 +47,4 @@ jobs:
             --cluster YOUR_ECS_CLUSTER_NAME \
             --task-definition nio-dbt-task \
             --launch-type FARGATE \
-            --network-configuration "awsvpcConfiguration={subnets=[YOUR_SUBNET_ID],securityGroups=[YOUR_SECURITY_GROUP_ID]}"
+            --network-configuration "awsvpcConfiguration={subnets=[subnet-00bfa60f049483ecb],securityGroups=[sg-0d36ad37dbf688cc6],assignPublicIp=ENABLED}"
