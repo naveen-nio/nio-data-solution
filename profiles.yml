@@ -3,10 +3,28 @@ nio_analytics:
   outputs:
     dev:
       type: postgres
-      host: "{{ env_var('DB_HOST') }}"
-      user: "{{ env_var('DB_USER') }}"
-      password: "{{ env_var('DB_PASSWORD') }}"
+      host: '{{ env_var(''DB_HOST'') }}'
+      user: '{{ env_var(''DB_USER'') }}'
+      password: '{{ env_var(''DB_PASSWORD'') }}'
       port: 5432
-      dbname: postgres 
+      dbname: postgres
       schema: analytics
       threads: 1
+Transform: AWS::Serverless-2016-10-31
+Resources:
+  Api:
+    Type: AWS::Serverless::Api
+    Properties:
+      Name: !Sub
+        - ${ResourceName} From Stack ${AWS::StackName}
+        - ResourceName: Api
+      StageName: Prod
+      DefinitionBody:
+        openapi: '3.0'
+        info: {}
+        paths:
+          /:
+            get:
+              responses: {}
+      EndpointConfiguration: REGIONAL
+      TracingEnabled: true
