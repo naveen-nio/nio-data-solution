@@ -48,3 +48,15 @@ jobs:
             --task-definition nio-dbt-task \
             --launch-type FARGATE \
             --network-configuration "awsvpcConfiguration={subnets=[subnet-00bfa60f049483ecb],securityGroups=[sg-0d36ad37dbf688cc6],assignPublicIp=ENABLED}"
+            --overrides '{
+              "containerOverrides": [
+                {
+                  "name": "dbt-container",
+                  "environment": [
+                    { "name": "DB_HOST", "value": "${{ secrets.DB_HOST }}" },
+                    { "name": "DB_USER", "value": "${{ secrets.DB_USER }}" },
+                    { "name": "DB_PASSWORD", "value": "${{ secrets.DB_PASSWORD }}" }
+                  ]
+                }
+              ]
+            }'            
